@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: ['1.5', '1.5-*', 'ci/**', 'fix/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: ctype, dom, iconv, intl, json, mbstring, pdo_sqlite, sqlite3, xml
+          ini-values: error_reporting=-1, display_errors=On, memory_limit=-1, date.timezone=UTC
+          tools: composer
+          coverage: none
+
+      - name: PHP version
+        run: php -v
+
+      - name: Validate composer.json
+        run: composer validate --no-check-publish --no-check-lock
+
+      - name: Lint every PHP file
+        run: |
+          # Generator skeletons hold ##PLACEHOLDER## tokens and are not PHP until generated.
+          find . -name '*.php' -not -path './.git/*' -not -path '*/skeleton/*' -print0 \
+            | xargs -0 -n 1 -P 4 php -l -d display_errors=stderr > /dev/null
+
+      - name: Run the test suite
+        run: php test/bin/prove.php
