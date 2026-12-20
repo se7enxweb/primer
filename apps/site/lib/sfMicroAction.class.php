@@ -62,7 +62,7 @@ abstract class sfMicroAction
    *
    * Mirrors sfComponent::__set().
    */
-  public function __set(string $name, mixed $value): void
+  public function __set(string $name, $value): void
   {
     $this->varHolder->set($name, $value);
   }
@@ -71,7 +71,7 @@ abstract class sfMicroAction
    * Reads a template variable back inside execute*().
    * Mirrors sfComponent::__get().
    */
-  public function __get(string $name): mixed
+  public function __get(string $name)
   {
     return $this->varHolder->get($name);
   }
@@ -80,7 +80,7 @@ abstract class sfMicroAction
    * Explicit template variable setter.
    * Mirrors sfComponent::setVar().
    */
-  public function setVar(string $name, mixed $value): void
+  public function setVar(string $name, $value): void
   {
     $this->varHolder->set($name, $value);
   }
@@ -89,7 +89,7 @@ abstract class sfMicroAction
    * Explicit template variable getter.
    * Mirrors sfComponent::getVar().
    */
-  public function getVar(string $name): mixed
+  public function getVar(string $name)
   {
     return $this->varHolder->get($name);
   }

@@ -127,6 +127,26 @@ class sfValidatorError extends Exception implements Serializable
   }
 
   /**
+   * Serializes the current instance (PHP 7.4+ serialization).
+   *
+   * @return array
+   */
+  public function __serialize(): array
+  {
+    return array($this->validator, $this->arguments, $this->code, $this->message);
+  }
+
+  /**
+   * Restores an instance serialized by __serialize().
+   *
+   * @param array $data
+   */
+  public function __unserialize(array $data): void
+  {
+    list($this->validator, $this->arguments, $this->code, $this->message) = $data;
+  }
+
+  /**
    * Serializes the current instance.
    *
    * We must implement the Serializable interface to overcome a problem with PDO

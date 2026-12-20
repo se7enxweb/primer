@@ -139,7 +139,7 @@ abstract class BaseProduct extends BaseObject  implements Persistent {
 	public function setPrice($v)
 	{
 		if ($v !== null) {
-			$v = (double) $v;
+			$v = (float) $v;
 		}
 
 		if ($this->price !== $v) {
@@ -203,7 +203,7 @@ abstract class BaseProduct extends BaseObject  implements Persistent {
 		try {
 
 			$this->id = ($row[$startcol + 0] !== null) ? (int) $row[$startcol + 0] : null;
-			$this->price = ($row[$startcol + 1] !== null) ? (double) $row[$startcol + 1] : null;
+			$this->price = ($row[$startcol + 1] !== null) ? (float) $row[$startcol + 1] : null;
 			$this->a_primary_string = ($row[$startcol + 2] !== null) ? (string) $row[$startcol + 2] : null;
 			$this->resetModified();
 
@@ -249,7 +249,7 @@ abstract class BaseProduct extends BaseObject  implements Persistent {
 	 * @return     void
 	 * @throws     PropelException - if this object is deleted, unsaved or doesn't have pk match in db
 	 */
-	public function reload($deep = false, PropelPDO $con = null)
+	public function reload($deep = false, ?PropelPDO $con = null)
 	{
 		if ($this->isDeleted()) {
 			throw new PropelException("Cannot reload a deleted object.");
@@ -291,7 +291,7 @@ abstract class BaseProduct extends BaseObject  implements Persistent {
 	 * @see        BaseObject::setDeleted()
 	 * @see        BaseObject::isDeleted()
 	 */
-	public function delete(PropelPDO $con = null)
+	public function delete(?PropelPDO $con = null)
 	{
 		if ($this->isDeleted()) {
 			throw new PropelException("This object has already been deleted.");
@@ -348,7 +348,7 @@ abstract class BaseProduct extends BaseObject  implements Persistent {
 	 * @throws     PropelException
 	 * @see        doSave()
 	 */
-	public function save(PropelPDO $con = null)
+	public function save(?PropelPDO $con = null)
 	{
 		if ($this->isDeleted()) {
 			throw new PropelException("You cannot save an object that has been deleted.");
@@ -835,7 +835,7 @@ abstract class BaseProduct extends BaseObject  implements Persistent {
 	 * @return     array ProductI18n[]
 	 * @throws     PropelException
 	 */
-	public function getTranslations($criteria = null, PropelPDO $con = null)
+	public function getTranslations($criteria = null, ?PropelPDO $con = null)
 	{
 		if ($criteria === null) {
 			$criteria = new Criteria(ProductPeer::DATABASE_NAME);
@@ -884,7 +884,7 @@ abstract class BaseProduct extends BaseObject  implements Persistent {
 	 * @return     int Count of related ProductI18n objects.
 	 * @throws     PropelException
 	 */
-	public function countTranslations(Criteria $criteria = null, $distinct = false, PropelPDO $con = null)
+	public function countTranslations(?Criteria $criteria = null, $distinct = false, ?PropelPDO $con = null)
 	{
 		if ($criteria === null) {
 			$criteria = new Criteria(ProductPeer::DATABASE_NAME);

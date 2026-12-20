@@ -106,6 +106,21 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
   }
 
   /**
+   * Opens the SQLite database.
+   *
+   * @return SQLite3
+   */
+  protected function connect()
+  {
+    if (!class_exists('SQLite3'))
+    {
+      throw new sfException('sfMessageSource_SQLite needs the "sqlite3" extension to be loaded.');
+    }
+
+    return new SQLite3($this->source);
+  }
+
+  /**
    * Gets an array of messages for a particular catalogue and cultural variant.
    *
    * @param string $variant the catalogue name + variant
@@ -113,7 +128,8 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
    */
   public function &loadData($variant)
   {
-    $variant = sqlite_escape_string($variant);
+    $db = $this->connect();
+    $variant = $db->escapeString($variant);
 
     $statement =
       "SELECT t.id, t.source, t.target, t.comments
@@ -122,12 +138,11 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
           AND c.name = '{$variant}'
         ORDER BY id ASC";
 
-    $db = sqlite_open($this->source);
-    $rs = sqlite_query($statement, $db);
+    $rs = $db->query($statement);
 
     $result = array();
 
-    while($row = sqlite_fetch_array($rs, SQLITE_NUM))
+    while ($rs && $row = $rs->fetchArray(SQLITE3_NUM))
     {
       $source = $row[1];
       $result[$source][] = $row[2]; //target
@@ -135,7 +150,7 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
       $result[$source][] = $row[3]; //comments
     }
 
-    sqlite_close($db);
+    $db->close();
 
     return $result;
   }
@@ -149,15 +164,12 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
    */
   protected function getLastModified($source)
   {
-    $source = sqlite_escape_string($source);
+    $db = $this->connect();
+    $source = $db->escapeString($source);
 
-    $db = sqlite_open($this->source);
+    $result = intval($db->querySingle("SELECT date_modified FROM catalogue WHERE name = '{$source}'"));
 
-    $rs = sqlite_query("SELECT date_modified FROM catalogue WHERE name = '{$source}'", $db);
-
-    $result = $rs ? intval(sqlite_fetch_single($rs)) : 0;
-
-    sqlite_close($db);
+    $db->close();
 
     return $result;
   }
@@ -170,11 +182,10 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
    */
   public function isValidSource($variant)
   {
-    $variant = sqlite_escape_string($variant);
-    $db = sqlite_open($this->source);
-    $rs = sqlite_query("SELECT COUNT(*) FROM catalogue WHERE name = '{$variant}'", $db);
-    $result = $rs && intval(sqlite_fetch_single($rs));
-    sqlite_close($db);
+    $db = $this->connect();
+    $variant = $db->escapeString($variant);
+    $result = (bool) intval($db->querySingle("SELECT COUNT(*) FROM catalogue WHERE name = '{$variant}'"));
+    $db->close();
 
     return $result;
   }
@@ -194,25 +205,31 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
 
     $variant = $catalogue.'.'.$this->culture;
 
-    $name = sqlite_escape_string($this->getSource($variant));
+    $db = $this->connect();
 
-    $db = sqlite_open($this->source);
+    $name = $db->escapeString($this->getSource($variant));
 
-    $rs = sqlite_query("SELECT cat_id FROM catalogue WHERE name = '{$name}'", $db);
+    $rs = $db->query("SELECT cat_id FROM catalogue WHERE name = '{$name}'");
 
-    if (sqlite_num_rows($rs) != 1)
+    $rows = array();
+    while ($rs && $row = $rs->fetchArray(SQLITE3_NUM))
     {
+      $rows[] = $row;
+    }
+
+    if (count($rows) != 1)
+    {
+      $db->close();
+
       return false;
     }
 
-    $cat_id = intval(sqlite_fetch_single($rs));
-
     // first get the catalogue ID
-    $rs = sqlite_query("SELECT count(msg_id) FROM trans_unit WHERE cat_id = {$cat_id}", $db);
+    $cat_id = intval($rows[0][0]);
 
-    $count = intval(sqlite_fetch_single($rs));
+    $count = intval($db->querySingle("SELECT count(msg_id) FROM trans_unit WHERE cat_id = {$cat_id}"));
 
-    sqlite_close($db);
+    $db->close();
 
     return array($cat_id, $variant, $count);
   }
@@ -226,7 +243,7 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
   {
     $time = time();
 
-    $result = sqlite_query("UPDATE catalogue SET date_modified = {$time} WHERE cat_id = {$cat_id}", $db);
+    $result = $db->exec("UPDATE catalogue SET date_modified = {$time} WHERE cat_id = {$cat_id}");
 
     if ($this->cache)
     {
@@ -270,13 +287,13 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
     }
     $inserted = 0;
 
-    $db = sqlite_open($this->source);
+    $db = $this->connect();
     $time = time();
 
     foreach ($messages as $message)
     {
-      $message = sqlite_escape_string($message);
-      if (sqlite_query("INSERT INTO trans_unit (cat_id, id, source, date_added) VALUES ({$cat_id}, {$count}, '{$message}', $time)", $db))
+      $message = $db->escapeString($message);
+      if ($db->exec("INSERT INTO trans_unit (cat_id, id, source, date_added) VALUES ({$cat_id}, {$count}, '{$message}', $time)"))
       {
         $count++;
         $inserted++;
@@ -287,7 +304,7 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
       $this->updateCatalogueTime($cat_id, $variant, $db);
     }
 
-    sqlite_close($db);
+    $db->close();
 
     return $inserted > 0;
   }
@@ -313,17 +330,17 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
       return false;
     }
 
-    $comments = sqlite_escape_string($comments);
-    $target = sqlite_escape_string($target);
-    $text = sqlite_escape_string($text);
+    $db = $this->connect();
+
+    $comments = $db->escapeString($comments);
+    $target = $db->escapeString($target);
+    $text = $db->escapeString($text);
 
     $time = time();
 
-    $db = sqlite_open($this->source);
+    $db->exec("UPDATE trans_unit SET target = '{$target}', comments = '{$comments}', date_modified = '{$time}' WHERE cat_id = {$cat_id} AND source = '{$text}'");
 
-    sqlite_query("UPDATE trans_unit SET target = '{$target}', comments = '{$comments}', date_modified = '{$time}' WHERE cat_id = {$cat_id} AND source = '{$text}'", $db);
-
-    if (sqlite_changes($db))
+    if ($db->changes())
     {
       $this->updateCatalogueTime($cat_id, $variant, $db);
       $updated = true;
@@ -333,7 +350,7 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
       $updated = false;
     }
 
-    sqlite_close($db);
+    $db->close();
 
     return $updated;
   }
@@ -357,12 +374,12 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
       return false;
     }
 
-    $db = sqlite_open($this->source);
-    $text = sqlite_escape_string($message);
+    $db = $this->connect();
+    $text = $db->escapeString($message);
 
-    sqlite_query("DELETE FROM trans_unit WHERE cat_id = {$cat_id} AND source = '{$message}'", $db);
+    $db->exec("DELETE FROM trans_unit WHERE cat_id = {$cat_id} AND source = '{$text}'");
 
-    if (sqlite_changes($db))
+    if ($db->changes())
     {
       $this->updateCatalogueTime($cat_id, $variant, $db);
       $deleted = true;
@@ -372,7 +389,7 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
       $deleted = false;
     }
 
-    sqlite_close($db);
+    $db->close();
 
     return $deleted;
   }
@@ -384,11 +401,11 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
    */
   function catalogues()
   {
-    $db = sqlite_open($this->source);
+    $db = $this->connect();
     $statement = 'SELECT name FROM catalogue ORDER BY name';
-    $rs = sqlite_query($statement, $db);
+    $rs = $db->query($statement);
     $result = array();
-    while ($row = sqlite_fetch_array($rs, SQLITE_NUM))
+    while ($rs && $row = $rs->fetchArray(SQLITE3_NUM))
     {
       $details = explode('.', $row[0]);
       if (!isset($details[1]))
@@ -398,7 +415,7 @@ class sfMessageSource_SQLite extends sfMessageSource_Database
 
       $result[] = $details;
     }
-    sqlite_close($db);
+    $db->close();
 
     return $result;
   }

@@ -33,7 +33,10 @@ $t->ok($storage instanceof sfStorage, 'sfPDOSessionStorage is an instance of sfS
 $t->ok($storage instanceof sfDatabaseSessionStorage, 'sfPDOSessionStorage is an instance of sfDatabaseSessionStorage');
 
 // regenerate()
-$oldSessionData = 'foo:bar';
+// session_regenerate_id() writes the session's own data to the old record
+// before it switches ids (PHP 7.0+), so the data lives in $_SESSION
+$_SESSION['foo'] = 'bar';
+$oldSessionData = session_encode();
 $storage->sessionWrite($session_id, $oldSessionData);
 $storage->regenerate(false);
 

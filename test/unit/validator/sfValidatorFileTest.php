@@ -98,7 +98,11 @@ $t->diag('->guessFromFileBinary()');
 $v = new testValidatorFile();
 $t->is($v->guessFromFileBinary($tmpDir.'/test.txt'), 'text/plain', '->guessFromFileBinary() guesses the type of a given file');
 $t->is($v->guessFromFileBinary($tmpDir.'/foo.txt'), null, '->guessFromFileBinary() returns null if the file type is not guessable');
-$t->ok(in_array($v->guessFromFileBinary('/bin/ls'), array('application/x-executable', 'application/x-pie-executable', 'application/octet-stream')), '->guessFromFileBinary() returns correct type if file is guessable');
+// a binary file whose type every file(1) version agrees on (a 1x1 GIF); /bin/ls is reported
+// differently from one system to the next
+file_put_contents($tmpDir.'/test.gif', base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'));
+$t->is($v->guessFromFileBinary($tmpDir.'/test.gif'), 'image/gif', '->guessFromFileBinary() returns correct type if file is guessable');
+unlink($tmpDir.'/test.gif');
 
 // ->getMimeType()
 $t->diag('->getMimeType()');

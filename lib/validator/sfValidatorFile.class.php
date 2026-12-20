@@ -100,7 +100,7 @@ class sfValidatorFile extends sfValidatorBase
   {
     if (!is_array($value) || !isset($value['tmp_name']))
     {
-      throw new sfValidatorError($this, 'invalid', array('value' => (string) $value));
+      throw new sfValidatorError($this, 'invalid', array('value' => is_array($value) ? 'Array' : (string) $value));
     }
 
     if (!isset($value['name']))

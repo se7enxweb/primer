@@ -43,13 +43,19 @@ class sfTesterResponse extends sfTester
     {
       $this->dom = new DOMDocument('1.0', $this->response->getCharset());
       $this->dom->validateOnParse = true;
-      if ('x' == $matches[1])
+      // DOMDocument refuses an empty document (a ValueError as of PHP 8.0)
+      $content = (string) $this->response->getContent();
+      if ('' === $content)
       {
-        @$this->dom->loadXML($this->response->getContent());
+        // leave the DOM empty
+      }
+      else if ('x' == $matches[1])
+      {
+        @$this->dom->loadXML($content);
       }
       else
       {
-        @$this->dom->loadHTML($this->response->getContent());
+        @$this->dom->loadHTML($content);
       }
       $this->domCssSelector = new sfDomCssSelector($this->dom);
     }

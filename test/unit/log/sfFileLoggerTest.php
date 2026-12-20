@@ -10,7 +10,7 @@
 
 require_once(dirname(__FILE__).'/../../bootstrap/unit.php');
 
-$t = new lime_test(7);
+$t = new lime_test(9);
 
 require_once(dirname(__FILE__).'/../../../lib/util/sfToolkit.class.php');
 $file = sys_get_temp_dir().DIRECTORY_SEPARATOR.'sf_log_file.txt';
@@ -61,7 +61,7 @@ $t->diag('option: format');
 unlink($file);
 $logger = new TestLogger($dispatcher, array('file' => $file));
 $logger->log('foo');
-$t->is(file_get_contents($file), strftime($logger->getTimeFormat()).' symfony [*6*] foo'.PHP_EOL, '->initialize() can take a format option');
+$t->is(file_get_contents($file), sfFileLogger::formatTime($logger->getTimeFormat()).' symfony [*6*] foo'.PHP_EOL, '->initialize() can take a format option');
 
 unlink($file);
 $logger = new TestLogger($dispatcher, array('file' => $file, 'format' => '%message%'));
@@ -73,17 +73,23 @@ $t->diag('option: time_format');
 unlink($file);
 $logger = new TestLogger($dispatcher, array('file' => $file, 'time_format' => '%Y %m %d'));
 $logger->log('foo');
-$t->is(file_get_contents($file), strftime($logger->getTimeFormat()).' symfony [*6*] foo'.PHP_EOL, '->initialize() can take a format option');
+$t->is(file_get_contents($file), sfFileLogger::formatTime($logger->getTimeFormat()).' symfony [*6*] foo'.PHP_EOL, '->initialize() can take a format option');
 
 // option: type
 $t->diag('option: type');
 unlink($file);
 $logger = new TestLogger($dispatcher, array('file' => $file, 'type' => 'foo'));
 $logger->log('foo');
-$t->is(file_get_contents($file), strftime($logger->getTimeFormat()).' foo [*6*] foo'.PHP_EOL, '->initialize() can take a format option');
+$t->is(file_get_contents($file), sfFileLogger::formatTime($logger->getTimeFormat()).' foo [*6*] foo'.PHP_EOL, '->initialize() can take a format option');
 
 // ->shutdown()
 $t->diag('->shutdown()');
 $logger->shutdown();
 
 unlink($file);
+
+// ::formatTime()
+$t->diag('::formatTime()');
+$time = mktime(9, 5, 3, 3, 7, 2026);
+$t->is(sfFileLogger::formatTime('%b %d %H:%M:%S', $time), 'Mar 07 09:05:03', '::formatTime() formats the default time format like strftime()');
+$t->is(sfFileLogger::formatTime('%Y-%m-%d %e|%j|%I %p|%%|%T', $time), '2026-03-07  7|066|09 AM|%|09:05:03', '::formatTime() supports the common strftime() conversion specifiers');

@@ -87,7 +87,7 @@ class ZipTask extends MatchingTask {
      * @access public
      */
     function setIncludeEmptyDirs($bool) {
-        $this->includeEmpty = (boolean) $bool;
+        $this->includeEmpty = (bool) $bool;
     }
     
     /**

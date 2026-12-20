@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: ['1.5']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: ctype, dom, iconv, intl, json, mbstring, pdo_sqlite, sqlite3, xml
+          ini-values: error_reporting=-1, display_errors=On, memory_limit=-1, date.timezone=UTC
+          tools: composer
+          coverage: none
+
+      - name: Install the locales the i18n tests use
+        run: sudo locale-gen en_US.UTF-8 fr_FR.UTF-8
+
+      - name: PHP version
+        run: php -v
+
+      - name: Validate composer.json
+        run: composer validate --no-check-publish --no-check-lock
+
+      - name: Lint every PHP file
+        run: |
+          # Generator skeletons hold ##PLACEHOLDER## tokens and are not PHP until generated.
+          find . -name '*.php' -not -path './.git/*' -not -path '*/skeleton/*' -print0 \
+            | xargs -0 -n 1 -P 4 php -l -d display_errors=stderr > /dev/null
+
+      - name: Run the test suite
+        run: php test/bin/prove.php --verbose
+
+      - name: Show the output of failing tests
+        if: failure()
+        run: |
+          set +e
+          for f in $(find test/unit test/functional -name '*Test.php' -not -path '*/fixtures/*' | sort); do
+            out=$(php "$f" 2>&1); rc=$?
+            if [ $rc -ne 0 ] || printf '%s' "$out" | grep -qE '^not ok|Looks like you failed|Fatal error|^ +[A-Za-z_]*(Error|Exception): '; then
+              echo "::group::$f (exit $rc)"; printf '%s\n' "$out" | grep -vE '^ok ' | head -60; echo "::endgroup::"
+            fi
+          done

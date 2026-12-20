@@ -96,11 +96,76 @@ class sfFileLogger extends sfLogger
     fwrite($this->fp, strtr($this->format, array(
       '%type%'     => $this->type,
       '%message%'  => $message,
-      '%time%'     => strftime($this->timeFormat),
+      '%time%'     => self::formatTime($this->timeFormat),
       '%priority%' => $this->getPriority($priority),
       '%EOL%'      => PHP_EOL,
     )));
     flock($this->fp, LOCK_UN);
+  }
+
+  /**
+   * Formats a time with a strftime() style format.
+   *
+   * strftime() is deprecated as of PHP 8.1. This formats the same
+   * conversion specifiers with date(), in the C locale, so existing
+   * time_format settings keep working on every PHP version.
+   *
+   * @param  string  $format     A strftime() style format
+   * @param  integer $timestamp  A Unix timestamp (defaults to now)
+   *
+   * @return string The formatted time
+   */
+  static public function formatTime($format, $timestamp = null)
+  {
+    $timestamp = null === $timestamp ? time() : (int) $timestamp;
+
+    return preg_replace_callback('/%([a-zA-Z%])/', function ($match) use ($timestamp)
+    {
+      switch ($match[1])
+      {
+        case 'a': return date('D', $timestamp);
+        case 'A': return date('l', $timestamp);
+        case 'd': return date('d', $timestamp);
+        case 'e': return sprintf('%2d', date('j', $timestamp));
+        case 'j': return sprintf('%03d', date('z', $timestamp) + 1);
+        case 'u': return date('N', $timestamp);
+        case 'w': return date('w', $timestamp);
+        case 'V': return date('W', $timestamp);
+        case 'b':
+        case 'h': return date('M', $timestamp);
+        case 'B': return date('F', $timestamp);
+        case 'm': return date('m', $timestamp);
+        case 'y': return date('y', $timestamp);
+        case 'Y': return date('Y', $timestamp);
+        case 'C': return sprintf('%02d', intdiv((int) date('Y', $timestamp), 100));
+        case 'g': return substr(date('o', $timestamp), -2);
+        case 'G': return date('o', $timestamp);
+        case 'H': return date('H', $timestamp);
+        case 'k': return sprintf('%2d', date('G', $timestamp));
+        case 'I': return date('h', $timestamp);
+        case 'l': return sprintf('%2d', date('g', $timestamp));
+        case 'M': return date('i', $timestamp);
+        case 'p': return date('A', $timestamp);
+        case 'P': return date('a', $timestamp);
+        case 'r': return date('h:i:s A', $timestamp);
+        case 'R': return date('H:i', $timestamp);
+        case 'S': return date('s', $timestamp);
+        case 'T':
+        case 'X': return date('H:i:s', $timestamp);
+        case 'D':
+        case 'x': return date('m/d/y', $timestamp);
+        case 'F': return date('Y-m-d', $timestamp);
+        case 'c': return date('D M ', $timestamp).sprintf('%2d', date('j', $timestamp)).date(' H:i:s Y', $timestamp);
+        case 's': return (string) $timestamp;
+        case 'z': return date('O', $timestamp);
+        case 'Z': return date('T', $timestamp);
+        case 'n': return "\n";
+        case 't': return "\t";
+        case '%': return '%';
+      }
+
+      return $match[0];
+    }, $format);
   }
 
   /**

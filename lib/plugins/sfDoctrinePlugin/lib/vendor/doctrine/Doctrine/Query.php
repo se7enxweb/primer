@@ -1421,7 +1421,7 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
                 foreach ($e as $f) {
                     if ($f == 0 || $f % 2 == 0) {
                         $partOriginal = str_replace(',', '', trim($f));
-                        $callback = create_function('$e', 'return trim($e, \'[]`"\');');
+                        $callback = function ($e) { return trim($e, '[]`"'); };
                         $part = trim(implode('.', array_map($callback, explode('.', $partOriginal))));
 
                         if (strpos($part, '.') === false) {
@@ -2127,6 +2127,7 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
      * @param array $params        an array of prepared statement parameters
      * @return integer             the count of this query
      */
+    #[\ReturnTypeWillChange]
     public function count($params = array())
     {
         $q = $this->getCountSqlQuery();
@@ -2186,7 +2187,7 @@ class Doctrine_Query extends Doctrine_Query_Abstract implements Countable
      *
      * @return Doctrine_Query  Copy of the Doctrine_Query instance.
      */
-    public function copy(Doctrine_Query $query = null)
+    public function copy(?Doctrine_Query $query = null)
     {
         if ( ! $query) {
             $query = $this;

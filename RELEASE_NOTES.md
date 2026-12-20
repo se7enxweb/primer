@@ -1,4 +1,71 @@
-# 7x Symfony Framework v1.5 — Release Notes
+# 7x Primer Framework v1.5 — Release Notes
+
+---
+
+## v1.5.0.4 — PHP 7.4 to 8.6 Support, Tested in CI
+
+**Release:** `v1.5.0.4`  
+**Branch:** `1.5`  
+**Date:** 2026-12-20  
+**Maintainer:** [7x](https://se7enx.com) — [info@se7enx.com](mailto:info@se7enx.com)  
+**Repository:** https://github.com/se7enxweb/primer
+
+---
+
+### Summary
+
+7x Primer now supports **PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6**, and proves it: a GitHub
+Actions matrix runs `composer validate`, `php -l` over every file and the framework's full lime test
+suite on each version. The whole suite passes on all eight, with no deprecation notices. The
+`composer.json` PHP constraint is now `>=7.4`. All changes are backward-compatible with existing
+v1.5.0.x application code.
+
+### Continuous Integration
+
+- New workflow `.github/workflows/ci.yml` (PHP 7.4 to 8.6, fail-fast off, manual runs allowed).
+- `test/bin/prove.php` is back: `php test/bin/prove.php` runs every unit and functional test.
+
+### PHP 7.4 Support
+
+- PHP 8-only syntax (the `mixed` type, constructor promotion, `readonly`, catch without a variable,
+  `str_starts_with()`) is gone from the core and the demo app.
+
+### PHP 8.x Fixes
+
+- Bundled Propel and Phing parse on PHP 8 again (curly brace string offsets).
+- `sfNamespacedParameterHolder` and `sfViewParameterHolder` no longer fail to load on PHP 8 (serialize
+  signature); `sfUser`, `sfView` and everything on top of them work again. Serializable classes
+  implement `__serialize()`/`__unserialize()` and still read data cached by earlier versions.
+- `sfSQLiteCache` and `sfMessageSource_SQLite` run on the SQLite3 extension (the old sqlite extension
+  was removed in PHP 5.4).
+- `sfAPCCache` (and `sfCacheSessionStorage`) work with APCu.
+- `sfMySQLDatabase`/`sfMySQLiDatabase` report connection failures as `sfDatabaseException` on PHP 8.1+.
+- Fixed PHP 8 type errors in `sfFileCache`, `sfViewCacheManager`, `sfOutputEscaperObjectDecorator`,
+  `sfCultureInfo`, `sfWebController::genUrl()`, `sfBrowser`/`sfTesterResponse` (empty responses),
+  `sfPearFrontendPlugin` and the PEAR REST client.
+- `sfI18N::getTimestampForCulture()` returns midnight for a date without a time again, and the system
+  locale is set correctly for cultures such as `fr-FR` or `fr_fr`.
+- `sfSessionStorage` no longer warns when a session is already running.
+- The gettext PO/MO classes and Phing's `Location` use `__construct()`; their PHP 4 style constructors
+  no longer ran on PHP 8.
+- `create_function()` (removed in PHP 8.0) is replaced by closures in the bundled Doctrine and the
+  Doctrine tasks.
+
+### Deprecations Cleared (PHP 8.1 to 8.5)
+
+- `#[\ReturnTypeWillChange]` on 182 methods that implement PHP interfaces or extend PDO.
+- Explicit nullable parameter types (`?Foo $x = null`) for PHP 8.4.
+- `E_STRICT` removed from settings, including the application skeleton (it has been part of `E_ALL`
+  since PHP 5.4).
+- `strftime()` replaced: `sfFileLogger` formats `time_format` with the new
+  `sfFileLogger::formatTime()`, which accepts the same conversion specifiers.
+- Non-canonical casts (`(integer)`, `(boolean)`, `(double)`), case labels ending in `;` and optional
+  parameters before required ones.
+
+### Upgrading
+
+Replace the framework files; no application changes are needed. Applications may now run on PHP 7.4
+and on PHP 8.6.
 
 ---
 

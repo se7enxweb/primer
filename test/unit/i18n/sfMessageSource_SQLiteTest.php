@@ -13,7 +13,7 @@ require_once(dirname(__FILE__).'/../../bootstrap/unit.php');
 $plan = 10;
 $t = new lime_test($plan);
 
-if (!extension_loaded('SQLite') && !extension_loaded('pdo_SQLite'))
+if (!class_exists('SQLite3'))
 {
   $t->skip('SQLite needed to run these tests', $plan);
   return;
@@ -84,16 +84,16 @@ $t->is($format->format('New message'), 'New message', '->delete() deletes a mess
 
 function init_fixtures($temp)
 {
-  $db = sqlite_open($temp);
+  $db = new SQLite3($temp);
 
-  sqlite_query('CREATE TABLE catalogue (cat_id INTEGER PRIMARY KEY, name VARCHAR NOT NULL, source_lang VARCHAR, target_lang VARCHAR, date_created INT, date_modified INT, author VARCHAR);', $db);
-  sqlite_query('CREATE TABLE trans_unit (msg_id INTEGER PRIMARY KEY, cat_id INTEGER NOT NULL DEFAULT \'1\', id VARCHAR, source TEXT, target TEXT, comments TEXT, date_added INT, date_modified INT, author VARCHAR, translated INT(1) NOT NULL DEFAULT \'0\');', $db);
-  sqlite_query("INSERT INTO catalogue (cat_id, name) VALUES (1, 'messages.fr_FR')", $db);
-  sqlite_query("INSERT INTO catalogue (cat_id, name) VALUES (2, 'messages.it')", $db);
-  sqlite_query("INSERT INTO trans_unit (msg_id, cat_id, id, source, target, translated) VALUES (1, 1, 1, 'an english sentence', 'une phrase en français', 1)", $db);
-  sqlite_query("INSERT INTO trans_unit (msg_id, cat_id, id, source, target, translated) VALUES (2, 1, 2, 'another english sentence', 'une autre phrase en français', 1)", $db);
+  $db->exec('CREATE TABLE catalogue (cat_id INTEGER PRIMARY KEY, name VARCHAR NOT NULL, source_lang VARCHAR, target_lang VARCHAR, date_created INT, date_modified INT, author VARCHAR);');
+  $db->exec('CREATE TABLE trans_unit (msg_id INTEGER PRIMARY KEY, cat_id INTEGER NOT NULL DEFAULT \'1\', id VARCHAR, source TEXT, target TEXT, comments TEXT, date_added INT, date_modified INT, author VARCHAR, translated INT(1) NOT NULL DEFAULT \'0\');');
+  $db->exec("INSERT INTO catalogue (cat_id, name) VALUES (1, 'messages.fr_FR')");
+  $db->exec("INSERT INTO catalogue (cat_id, name) VALUES (2, 'messages.it')");
+  $db->exec("INSERT INTO trans_unit (msg_id, cat_id, id, source, target, translated) VALUES (1, 1, 1, 'an english sentence', 'une phrase en français', 1)");
+  $db->exec("INSERT INTO trans_unit (msg_id, cat_id, id, source, target, translated) VALUES (2, 1, 2, 'another english sentence', 'une autre phrase en français', 1)");
 
-  sqlite_close($db);
+  $db->close();
 
   return sfMessageSource::factory('SQLite', 'sqlite://localhost/'.$temp);
 }

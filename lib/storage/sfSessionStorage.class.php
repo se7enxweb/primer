@@ -70,9 +70,15 @@ class sfSessionStorage extends sfStorage
     // set session name
     $sessionName = $this->options['session_name'];
 
-    session_name($sessionName);
+    // a running session cannot change its name, id or cookie (a warning as of PHP 7.2)
+    $sessionActive = PHP_SESSION_ACTIVE === session_status();
 
-    if (!(bool) ini_get('session.use_cookies') && $sessionId = $this->options['session_id'])
+    if (!$sessionActive)
+    {
+      session_name($sessionName);
+    }
+
+    if (!$sessionActive && !(bool) ini_get('session.use_cookies') && $sessionId = $this->options['session_id'])
     {
       session_id($sessionId);
     }
@@ -82,9 +88,12 @@ class sfSessionStorage extends sfStorage
     $domain   = $this->options['session_cookie_domain'];
     $secure   = $this->options['session_cookie_secure'];
     $httpOnly = $this->options['session_cookie_httponly'];
-    session_set_cookie_params($lifetime, $path, $domain, $secure, $httpOnly);
+    if (!$sessionActive && (bool) ini_get('session.use_cookies'))
+    {
+      session_set_cookie_params($lifetime, $path, $domain, $secure, $httpOnly);
+    }
 
-    if (null !== $this->options['session_cache_limiter'])
+    if (!$sessionActive && null !== $this->options['session_cache_limiter'])
     {
       session_cache_limiter($this->options['session_cache_limiter']);
     }

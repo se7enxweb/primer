@@ -51,7 +51,7 @@ class PropelDateTime extends DateTime
 	 * @param      string $date Date/time value.
 	 * @param      DateTimeZone $tz (optional) timezone
 	 */
-	public static function newInstance($date, DateTimeZone $tz = null)
+	public static function newInstance($date, ?DateTimeZone $tz = null)
 	{
 		if ($tz) {
 			return new DateTime($date, $tz);
@@ -79,6 +79,7 @@ class PropelDateTime extends DateTime
 	 * PHP "magic" function called when object is restored from serialized state.
 	 * Calls DateTime constructor with previously stored string value of date.
 	 */
+	#[\ReturnTypeWillChange]
 	function __wakeup()
 	{
 		parent::__construct($this->dateString, new DateTimeZone($this->tzString));

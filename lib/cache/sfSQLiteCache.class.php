@@ -36,9 +36,9 @@ class sfSQLiteCache extends sfCache
    */
   public function initialize($options = array())
   {
-    if (!extension_loaded('SQLite') && !extension_loaded('pdo_SQLite'))
+    if (!class_exists('SQLite3'))
     {
-      throw new sfConfigurationException('sfSQLiteCache class needs "sqlite" or "pdo_sqlite" extension to be loaded.');
+      throw new sfConfigurationException('sfSQLiteCache class needs the "sqlite3" extension to be loaded.');
     }
 
     parent::initialize($options);
@@ -64,7 +64,7 @@ class sfSQLiteCache extends sfCache
    */
   public function get($key, $default = null)
   {
-    $data = $this->dbh->singleQuery(sprintf("SELECT data FROM cache WHERE key = '%s' AND timeout > %d", sqlite_escape_string($key), time()));
+    $data = $this->dbh->querySingle(sprintf("SELECT data FROM cache WHERE key = '%s' AND timeout > %d", $this->dbh->escapeString($key), time()));
 
     return null === $data ? $default : $data;
   }
@@ -74,7 +74,7 @@ class sfSQLiteCache extends sfCache
    */
   public function has($key)
   {
-    return (bool) $this->dbh->query(sprintf("SELECT key FROM cache WHERE key = '%s' AND timeout > %d", sqlite_escape_string($key), time()))->numRows();
+    return null !== $this->dbh->querySingle(sprintf("SELECT key FROM cache WHERE key = '%s' AND timeout > %d", $this->dbh->escapeString($key), time()));
   }
 
   /**
@@ -87,7 +87,7 @@ class sfSQLiteCache extends sfCache
       $this->clean(sfCache::OLD);
     }
 
-    return (bool) $this->dbh->query(sprintf("INSERT OR REPLACE INTO cache (key, data, timeout, last_modified) VALUES ('%s', '%s', %d, %d)", sqlite_escape_string($key), sqlite_escape_string($data), time() + $this->getLifetime($lifetime), time()));
+    return $this->dbh->exec(sprintf("INSERT OR REPLACE INTO cache (key, data, timeout, last_modified) VALUES ('%s', '%s', %d, %d)", $this->dbh->escapeString($key), $this->dbh->escapeString($data), time() + $this->getLifetime($lifetime), time()));
   }
 
   /**
@@ -95,7 +95,7 @@ class sfSQLiteCache extends sfCache
    */
   public function remove($key)
   {
-    return (bool) $this->dbh->query(sprintf("DELETE FROM cache WHERE key = '%s'", sqlite_escape_string($key)));
+    return $this->dbh->exec(sprintf("DELETE FROM cache WHERE key = '%s'", $this->dbh->escapeString($key)));
   }
 
   /**
@@ -103,7 +103,7 @@ class sfSQLiteCache extends sfCache
    */
   public function removePattern($pattern)
   {
-    return (bool) $this->dbh->query(sprintf("DELETE FROM cache WHERE REGEXP('%s', key)", sqlite_escape_string(self::patternToRegexp($pattern))));
+    return $this->dbh->exec(sprintf("DELETE FROM cache WHERE REGEXP('%s', key)", $this->dbh->escapeString(self::patternToRegexp($pattern))));
   }
 
   /**
@@ -111,7 +111,9 @@ class sfSQLiteCache extends sfCache
    */
   public function clean($mode = sfCache::ALL)
   {
-    return (bool) $this->dbh->query("DELETE FROM cache".(sfCache::OLD == $mode ? sprintf(" WHERE timeout < '%s'", time()) : ''))->numRows();
+    $this->dbh->exec("DELETE FROM cache".(sfCache::OLD == $mode ? sprintf(" WHERE timeout < '%s'", time()) : ''));
+
+    return (bool) $this->dbh->changes();
   }
 
   /**
@@ -119,9 +121,9 @@ class sfSQLiteCache extends sfCache
    */
   public function getTimeout($key)
   {
-    $rs = $this->dbh->query(sprintf("SELECT timeout FROM cache WHERE key = '%s' AND timeout > %d", sqlite_escape_string($key), time()));
+    $timeout = $this->dbh->querySingle(sprintf("SELECT timeout FROM cache WHERE key = '%s' AND timeout > %d", $this->dbh->escapeString($key), time()));
 
-    return $rs->numRows() ? intval($rs->fetchSingle()) : 0;
+    return null === $timeout ? 0 : intval($timeout);
   }
 
   /**
@@ -129,9 +131,9 @@ class sfSQLiteCache extends sfCache
    */
   public function getLastModified($key)
   {
-    $rs = $this->dbh->query(sprintf("SELECT last_modified FROM cache WHERE key = '%s' AND timeout > %d", sqlite_escape_string($key), time()));
+    $lastModified = $this->dbh->querySingle(sprintf("SELECT last_modified FROM cache WHERE key = '%s' AND timeout > %d", $this->dbh->escapeString($key), time()));
 
-    return $rs->numRows() ? intval($rs->fetchSingle()) : 0;
+    return null === $lastModified ? 0 : intval($lastModified);
   }
 
   /**
@@ -164,9 +166,13 @@ class sfSQLiteCache extends sfCache
       umask($current_umask);
     }
 
-    if (!$this->dbh = new SQLiteDatabase($this->database, 0644, $errmsg))
+    try
     {
-      throw new sfCacheException(sprintf('Unable to connect to SQLite database: %s.', $errmsg));
+      $this->dbh = new SQLite3($this->database);
+    }
+    catch (Exception $e)
+    {
+      throw new sfCacheException(sprintf('Unable to connect to SQLite database: %s.', $e->getMessage()));
     }
 
     $this->dbh->createFunction('regexp', array($this, 'removePatternRegexpCallback'), 2);
@@ -190,10 +196,10 @@ class sfSQLiteCache extends sfCache
    */
   public function getMany($keys)
   {
-    $rows = $this->dbh->arrayQuery(sprintf("SELECT key, data FROM cache WHERE key IN ('%s') AND timeout > %d", implode('\', \'', array_map('sqlite_escape_string', $keys)), time()));
+    $rs = $this->dbh->query(sprintf("SELECT key, data FROM cache WHERE key IN ('%s') AND timeout > %d", implode('\', \'', array_map(array($this->dbh, 'escapeString'), $keys)), time()));
 
     $data = array();
-    foreach ($rows as $row)
+    while ($row = $rs->fetchArray(SQLITE3_ASSOC))
     {
       $data[$row['key']] = $row['data'];
     }
@@ -220,9 +226,9 @@ class sfSQLiteCache extends sfCache
 
     foreach ($statements as $statement)
     {
-      if (!$this->dbh->query($statement))
+      if (!$this->dbh->exec($statement))
       {
-        throw new sfCacheException(sqlite_error_string($this->dbh->lastError()));
+        throw new sfCacheException($this->dbh->lastErrorMsg());
       }
     }
   }

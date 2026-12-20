@@ -46,15 +46,33 @@ class sfDoctrinePager extends sfPager implements Serializable
   }
 
   /**
+   * Serializes the current instance (PHP 7.4+ serialization).
+   *
+   * @return array
+   */
+  public function __serialize(): array
+  {
+    return $this->serializableVars();
+  }
+
+  /**
+   * Restores an instance serialized by __serialize().
+   *
+   * @param array $data
+   */
+  public function __unserialize(array $data): void
+  {
+    $this->restoreVars($data);
+  }
+
+  /**
    * Serialize the pager object
    *
    * @return string $serialized
    */
   public function serialize()
   {
-    $vars = get_object_vars($this);
-    unset($vars['query']);
-    return serialize($vars);
+    return serialize($this->serializableVars());
   }
 
   /**
@@ -64,14 +82,35 @@ class sfDoctrinePager extends sfPager implements Serializable
    */
   public function unserialize($serialized)
   {
-    $array = unserialize($serialized);
+    $this->restoreVars(unserialize($serialized));
+  }
 
-    foreach ($array as $name => $values)
+  /**
+   * Returns the properties to serialize (the query is left out).
+   *
+   * @return array
+   */
+  protected function serializableVars()
+  {
+    $vars = get_object_vars($this);
+    unset($vars['query']);
+
+    return $vars;
+  }
+
+  /**
+   * Restores serialized properties.
+   *
+   * @param array $vars
+   */
+  protected function restoreVars(array $vars)
+  {
+    foreach ($vars as $name => $values)
     {
       $this->$name = $values;
     }
 
-    $this->tableMethodCalled = false; 
+    $this->tableMethodCalled = false;
   }
 
   /**

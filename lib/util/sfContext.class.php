@@ -448,7 +448,7 @@ class sfContext implements ArrayAccess
    *
    * @return Boolean true if the context object exists, false otherwise
    */
-  public function offsetExists(mixed $name): bool
+  public function offsetExists($name): bool
   {
     return $this->has($name);
   }
@@ -460,7 +460,8 @@ class sfContext implements ArrayAccess
    *
    * @return mixed The context object if exists, null otherwise
    */
-  public function offsetGet(mixed $name): mixed
+  #[\ReturnTypeWillChange]
+  public function offsetGet($name)
   {
     return $this->get($name);
   }
@@ -471,7 +472,7 @@ class sfContext implements ArrayAccess
    * @param string $offset The parameter name
    * @param string $value The parameter value
    */
-  public function offsetSet(mixed $offset, mixed $value): void
+  public function offsetSet($offset, $value): void
   {
     $this->set($offset, $value);
   }
@@ -481,7 +482,7 @@ class sfContext implements ArrayAccess
    *
    * @param string $offset The parameter name
    */
-  public function offsetUnset(mixed $offset): void
+  public function offsetUnset($offset): void
   {
     unset($this->factories[$offset]);
   }

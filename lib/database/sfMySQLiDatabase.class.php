@@ -39,7 +39,20 @@ class sfMySQLiDatabase extends sfMySQLDatabase
    */
   protected function selectDatabase($database)
   {
-   return ($database != null && !@mysqli_select_db($this->connection, $database));
+    if (null == $database)
+    {
+      return false;
+    }
+
+    try
+    {
+      return !@mysqli_select_db($this->connection, $database);
+    }
+    catch (Exception $e)
+    {
+      // mysqli_sql_exception in strict report mode (PHP 8.1+)
+      return true;
+    }
   }
 
   /**

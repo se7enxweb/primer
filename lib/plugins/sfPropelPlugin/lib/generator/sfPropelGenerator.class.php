@@ -212,7 +212,7 @@ class sfPropelGenerator extends sfModelGenerator
       $name = $this->translateColumnName($column);
       $names[] = $name;
       $fields[$name] = array_merge(array(
-        'is_link'      => (Boolean) $column->isPrimaryKey(),
+        'is_link'      => (bool) $column->isPrimaryKey(),
         'is_real'      => true,
         'is_partial'   => false,
         'is_component' => false,

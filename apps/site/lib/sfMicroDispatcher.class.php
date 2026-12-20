@@ -40,18 +40,21 @@
  */
 class sfMicroDispatcher
 {
-  private readonly string $appDir;
+  private string $app;
+  private string $env;
+  private bool   $debug;
+  private string $appDir;
   private sfEventDispatcher $eventDispatcher;
   private sfPatternRouting  $routing;
   private ?sfWebDebug       $webDebug = null;
 
   // ── Boot ───────────────────────────────────────────────────────────────────
 
-  public function __construct(
-    private readonly string $app,
-    private readonly string $env   = 'prod',
-    private readonly bool   $debug = false,
-  ) {
+  public function __construct(string $app, string $env = 'prod', bool $debug = false)
+  {
+    $this->app             = $app;
+    $this->env             = $env;
+    $this->debug           = $debug;
     $this->appDir          = SF_ROOT_DIR.'/apps/'.$this->app;
     $this->eventDispatcher = new sfEventDispatcher();
 
@@ -171,7 +174,7 @@ class sfMicroDispatcher
     // Apache does NOT rewrite it, so REQUEST_URI contains the script name.
     // Strip it so sfPatternRouting sees /version instead of /index_dev.php/version.
     $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
-    if ($scriptName !== '' && $scriptName !== '/' && str_starts_with($uri, $scriptName)) {
+    if ($scriptName !== '' && $scriptName !== '/' && 0 === strpos($uri, $scriptName)) {
       $uri = substr($uri, strlen($scriptName)) ?: '/';
     }
     $module     = 'status';
@@ -188,7 +191,7 @@ class sfMicroDispatcher
       } else {
         $httpStatus = 404;
       }
-    } catch (Exception) {
+    } catch (Exception $e) {
       $httpStatus = 404;
     }
 

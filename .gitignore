@@ -1,2 +1,4 @@
 /vendor/
 /composer.lock
+/test/functional/fixtures/cache/
+/test/functional/fixtures/log/

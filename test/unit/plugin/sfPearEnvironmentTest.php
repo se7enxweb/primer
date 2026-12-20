@@ -8,7 +8,10 @@
  * file that was distributed with this source code.
  */
 
-error_reporting(error_reporting() & ~E_STRICT);
+if (PHP_VERSION_ID < 80000)
+{
+  error_reporting(error_reporting() & ~E_STRICT);
+}
 
 require_once(dirname(__FILE__).'/../../bootstrap/unit.php');
 

@@ -264,7 +264,8 @@ class sfRoute
 
   static private function generateCompareVarsByStrlen($a, $b)
   {
-    return strlen($a) < strlen($b);
+    // longest first; a comparison function must return an integer
+    return strlen($b) - strlen($a);
   }
 
   /**
