@@ -30,6 +30,9 @@ jobs:
           tools: composer
           coverage: none
 
+      - name: Install the locales the i18n tests use
+        run: sudo locale-gen en_US.UTF-8 fr_FR.UTF-8
+
       - name: PHP version
         run: php -v
 

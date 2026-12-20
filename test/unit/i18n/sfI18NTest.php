@@ -35,7 +35,10 @@ $dispatcher->notify(new sfEvent(null, 'user.change_culture', array('culture' => 
 $t->is($i18n->getCulture(), 'fr', '->initialize() connects to the user.change_culture event');
 
 // passing a "culture" option to initialize() should set PHP locale
-if (class_exists('Locale') && ($en = Locale::lookup(array('en-US'), 'en-US', true)) && ($fr = Locale::lookup(array('fr-FR'), 'fr-FR', true)))
+$currentMonetary = setlocale(LC_MONETARY, 0);
+$hasLocales = false !== setlocale(LC_MONETARY, 'fr_FR.utf8', 'fr_FR.UTF-8') && false !== setlocale(LC_MONETARY, 'en_US.utf8', 'en_US.UTF-8');
+setlocale(LC_MONETARY, $currentMonetary);
+if ($hasLocales && class_exists('Locale') && ($en = Locale::lookup(array('en-US'), 'en-US', true)) && ($fr = Locale::lookup(array('fr-FR'), 'fr-FR', true)))
 {
   $i18n = new sfI18N($configuration, $cache, array('culture' => $fr));
   $frLocale = localeconv();

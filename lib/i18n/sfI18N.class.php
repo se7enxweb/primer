@@ -167,11 +167,13 @@ class sfI18N
     $this->culture = $culture;
 
     // change user locale for formatting, collation, and internal error messages
+    // system locales use an underscore (fr_FR), ICU culture names may use a dash (fr-FR)
+    $locale = str_replace('-', '_', $culture);
     setlocale(LC_ALL, 'en_US.utf8', 'en_US.UTF8', 'en_US.utf-8', 'en_US.UTF-8');
-    setlocale(LC_COLLATE, $culture.'.utf8', $culture.'.UTF8', $culture.'.utf-8', $culture.'.UTF-8');
-    setlocale(LC_CTYPE, $culture.'.utf8', $culture.'.UTF8', $culture.'.utf-8', $culture.'.UTF-8');
-    setlocale(LC_MONETARY, $culture.'.utf8', $culture.'.UTF8', $culture.'.utf-8', $culture.'.UTF-8');
-    setlocale(LC_TIME, $culture.'.utf8', $culture.'.UTF8', $culture.'.utf-8', $culture.'.UTF-8');
+    setlocale(LC_COLLATE, $locale.'.utf8', $locale.'.UTF8', $locale.'.utf-8', $locale.'.UTF-8');
+    setlocale(LC_CTYPE, $locale.'.utf8', $locale.'.UTF8', $locale.'.utf-8', $locale.'.UTF-8');
+    setlocale(LC_MONETARY, $locale.'.utf8', $locale.'.UTF8', $locale.'.utf-8', $locale.'.UTF-8');
+    setlocale(LC_TIME, $locale.'.utf8', $locale.'.UTF8', $locale.'.utf-8', $locale.'.UTF-8');
 
     if ($this->messageSource)
     {
@@ -269,7 +271,9 @@ class sfI18N
   public function getTimestampForCulture($dateTime, $culture = null)
   {
     list($day, $month, $year) = $this->getDateForCulture($dateTime, null === $culture ? $this->culture : $culture);
-    list($hour, $minute) = $this->getTimeForCulture($dateTime, null === $culture ? $this->culture : $culture);
+    $time = $this->getTimeForCulture($dateTime, null === $culture ? $this->culture : $culture);
+    // no time part means midnight (mktime() reads null as "now" as of PHP 8.0)
+    list($hour, $minute) = is_array($time) ? $time : array(0, 0);
 
     return null === $day ? null : mktime($hour, $minute, 0, $month, $day, $year);
   }
