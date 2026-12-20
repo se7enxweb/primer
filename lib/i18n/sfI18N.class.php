@@ -167,8 +167,12 @@ class sfI18N
     $this->culture = $culture;
 
     // change user locale for formatting, collation, and internal error messages
-    // system locales use an underscore (fr_FR), ICU culture names may use a dash (fr-FR)
+    // system locales are written fr_FR; ICU culture names may be fr-FR or fr_fr
     $locale = str_replace('-', '_', $culture);
+    if (preg_match('/^([a-z]{2,3})_([a-z]{2})$/i', $locale, $match))
+    {
+      $locale = strtolower($match[1]).'_'.strtoupper($match[2]);
+    }
     setlocale(LC_ALL, 'en_US.utf8', 'en_US.UTF8', 'en_US.utf-8', 'en_US.UTF-8');
     setlocale(LC_COLLATE, $locale.'.utf8', $locale.'.UTF8', $locale.'.utf-8', $locale.'.UTF-8');
     setlocale(LC_CTYPE, $locale.'.utf8', $locale.'.UTF8', $locale.'.utf-8', $locale.'.UTF-8');

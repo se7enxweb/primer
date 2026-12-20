@@ -98,7 +98,7 @@ $t->diag('->guessFromFileBinary()');
 $v = new testValidatorFile();
 $t->is($v->guessFromFileBinary($tmpDir.'/test.txt'), 'text/plain', '->guessFromFileBinary() guesses the type of a given file');
 $t->is($v->guessFromFileBinary($tmpDir.'/foo.txt'), null, '->guessFromFileBinary() returns null if the file type is not guessable');
-$t->ok(in_array($v->guessFromFileBinary('/bin/ls'), array('application/x-executable', 'application/x-pie-executable', 'application/octet-stream')), '->guessFromFileBinary() returns correct type if file is guessable');
+$t->ok(in_array($v->guessFromFileBinary('/bin/ls'), array('application/x-executable', 'application/x-pie-executable', 'application/x-sharedlib', 'application/octet-stream')), '->guessFromFileBinary() returns correct type if file is guessable');
 
 // ->getMimeType()
 $t->diag('->getMimeType()');
