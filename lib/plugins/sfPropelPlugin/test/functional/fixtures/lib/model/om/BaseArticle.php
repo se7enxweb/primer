@@ -329,7 +329,7 @@ abstract class BaseArticle extends BaseObject  implements Persistent {
 	public function setOnline($v)
 	{
 		if ($v !== null) {
-			$v = (boolean) $v;
+			$v = (bool) $v;
 		}
 
 		if ($this->online !== $v) {
@@ -541,7 +541,7 @@ abstract class BaseArticle extends BaseObject  implements Persistent {
 			$this->id = ($row[$startcol + 0] !== null) ? (int) $row[$startcol + 0] : null;
 			$this->title = ($row[$startcol + 1] !== null) ? (string) $row[$startcol + 1] : null;
 			$this->body = ($row[$startcol + 2] !== null) ? (string) $row[$startcol + 2] : null;
-			$this->online = ($row[$startcol + 3] !== null) ? (boolean) $row[$startcol + 3] : null;
+			$this->online = ($row[$startcol + 3] !== null) ? (bool) $row[$startcol + 3] : null;
 			$this->excerpt = ($row[$startcol + 4] !== null) ? (string) $row[$startcol + 4] : null;
 			$this->category_id = ($row[$startcol + 5] !== null) ? (int) $row[$startcol + 5] : null;
 			$this->created_at = ($row[$startcol + 6] !== null) ? (string) $row[$startcol + 6] : null;

@@ -280,7 +280,7 @@ class PropelSchemaReverseTask extends PDOTask {
 	 */
 	public function setAddVendorInfo($v)
 	{
-		$this->addVendorInfo = (boolean) $v;
+		$this->addVendorInfo = (bool) $v;
 	}
 
 	/**

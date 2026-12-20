@@ -99,8 +99,8 @@ class PearPackage2Task extends PearPackageTask {
     protected function setVersion2Options()
     {
         $this->pkg->setPackage($this->package);
-        $this->pkg->setDate(strftime('%Y-%m-%d'));
-        $this->pkg->setTime(strftime('%H:%M:%S')); 
+        $this->pkg->setDate(date('Y-m-d'));
+        $this->pkg->setTime(date('H:i:s')); 
 
         $newopts = array();
         foreach ($this->options as $opt) {

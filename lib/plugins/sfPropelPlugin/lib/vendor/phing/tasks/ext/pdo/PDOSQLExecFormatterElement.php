@@ -205,7 +205,7 @@ class PDOSQLExecFormatterElement
 	 * @param boolean $useFile
 	 */
 	function setUseFile($useFile) {
-		$this->useFile = (boolean) $useFile;
+		$this->useFile = (bool) $useFile;
 	}
 
 	/**
@@ -242,7 +242,7 @@ class PDOSQLExecFormatterElement
      * @param boolean $append
      */
     public function setAppend($append) {
-    	$this->append = (boolean) $append;
+    	$this->append = (bool) $append;
     }
     
     /**
@@ -259,7 +259,7 @@ class PDOSQLExecFormatterElement
      * @param boolean $showheaders
      */
     public function setShowheaders($showheaders) {
-    	$this->showheaders = (boolean) $showheaders;
+    	$this->showheaders = (bool) $showheaders;
     }
     
 	/**
@@ -290,7 +290,7 @@ class PDOSQLExecFormatterElement
 	 * @param boolean $v
 	 */
 	public function setFormatOutput($v) {
-		$this->formatOutput = (boolean) $v;
+		$this->formatOutput = (bool) $v;
 	}
     
 	/**

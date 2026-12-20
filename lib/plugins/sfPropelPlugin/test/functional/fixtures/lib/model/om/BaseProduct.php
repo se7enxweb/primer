@@ -139,7 +139,7 @@ abstract class BaseProduct extends BaseObject  implements Persistent {
 	public function setPrice($v)
 	{
 		if ($v !== null) {
-			$v = (double) $v;
+			$v = (float) $v;
 		}
 
 		if ($this->price !== $v) {
@@ -203,7 +203,7 @@ abstract class BaseProduct extends BaseObject  implements Persistent {
 		try {
 
 			$this->id = ($row[$startcol + 0] !== null) ? (int) $row[$startcol + 0] : null;
-			$this->price = ($row[$startcol + 1] !== null) ? (double) $row[$startcol + 1] : null;
+			$this->price = ($row[$startcol + 1] !== null) ? (float) $row[$startcol + 1] : null;
 			$this->a_primary_string = ($row[$startcol + 2] !== null) ? (string) $row[$startcol + 2] : null;
 			$this->resetModified();
 

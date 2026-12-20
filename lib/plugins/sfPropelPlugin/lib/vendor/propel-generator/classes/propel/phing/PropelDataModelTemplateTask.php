@@ -156,7 +156,7 @@ class PropelDataModelTemplateTask extends AbstractPropelDataModelTask {
 		// with the names of the databases as a convenience for now.
 		$context->put("targetDatabase", $this->getTargetDatabase());
 		$context->put("targetPackage", $this->getTargetPackage());
-		$context->put("now", strftime("%c"));
+		$context->put("now", date('D M j H:i:s Y'));
 
 		$this->log("Target database type: " . $this->getTargetDatabase());
 		$this->log("Target package: " . $this->getTargetPackage());

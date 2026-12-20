@@ -76,13 +76,13 @@ class TstampTask extends Task
 			$cf->execute($this);
 		}
 		
-		$dstamp = strftime('%Y%m%d');
+		$dstamp = date('Ymd');
 		$this->prefixProperty('DSTAMP', $dstamp);
 		
-		$tstamp = strftime('%H%M');
+		$tstamp = date('Hi');
 		$this->prefixProperty('TSTAMP', $tstamp);
 		
-		$today = strftime('%B %d %Y');
+		$today = date('F d Y');
 		$this->prefixProperty('TODAY', $today);
 	}
 	

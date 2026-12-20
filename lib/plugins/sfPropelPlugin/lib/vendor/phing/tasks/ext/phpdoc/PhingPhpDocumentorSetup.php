@@ -72,7 +72,7 @@ class PhingPhpDocumentorSetup extends phpDocumentor_setup {
 	 */
 	public function setGenerateSourcecode($b) {
 		global $_phpDocumentor_setting;
-		$_phpDocumentor_setting['sourcecode'] = (boolean) $b;
+		$_phpDocumentor_setting['sourcecode'] = (bool) $b;
 	}
 	
 	/**
@@ -121,7 +121,7 @@ class PhingPhpDocumentorSetup extends phpDocumentor_setup {
 	 */
 	public function setPear($b) {
 		global $_phpDocumentor_setting;
-		$_phpDocumentor_setting['pear'] = (boolean) $b;
+		$_phpDocumentor_setting['pear'] = (bool) $b;
 	}
 	
 	/**
