@@ -145,6 +145,26 @@ abstract class sfResponse implements Serializable
   }
 
   /**
+   * Serializes the current instance (PHP 7.4+ serialization).
+   *
+   * @return array
+   */
+  public function __serialize(): array
+  {
+    return array($this->content);
+  }
+
+  /**
+   * Restores an instance serialized by __serialize().
+   *
+   * @param array $data
+   */
+  public function __unserialize(array $data): void
+  {
+    $this->content = $data[0];
+  }
+
+  /**
    * Serializes the current instance.
    *
    * @return array Objects instance

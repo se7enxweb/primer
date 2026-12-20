@@ -163,27 +163,47 @@ class sfViewParameterHolder extends sfParameterHolder
   }
 
   /**
-   * Serializes the current instance.
+   * Serializes the current instance (PHP 7.4+ serialization).
    *
-   * @return array Objects instance
+   * @return array
    */
-  public function serialize()
+  public function __serialize(): array
   {
-    return serialize(array($this->getAll(), $this->escapingMethod, $this->escaping));
+    return array($this->getAll(), $this->escapingMethod, $this->escaping);
   }
 
   /**
-   * Unserializes a sfViewParameterHolder instance.
+   * Restores an instance serialized by __serialize().
    *
-   * @param string $serialized The serialized instance data
+   * @param array $data
    */
-  public function unserialize($serialized)
+  public function __unserialize(array $data): void
   {
-    list($this->parameters, $escapingMethod, $escaping) = unserialize($serialized);
+    list($this->parameters, $escapingMethod, $escaping) = $data;
 
     $this->initialize(sfContext::hasInstance() ? sfContext::getInstance()->getEventDispatcher() : new sfEventDispatcher());
 
     $this->setEscapingMethod($escapingMethod);
     $this->setEscaping($escaping);
+  }
+
+  /**
+   * Legacy Serializable::serialize() — kept for interoperability.
+   *
+   * @return string
+   */
+  public function serialize(): string
+  {
+    return serialize($this->__serialize());
+  }
+
+  /**
+   * Legacy Serializable::unserialize() — kept for interoperability.
+   *
+   * @param string $serialized The serialized instance data
+   */
+  public function unserialize(string $serialized): void
+  {
+    $this->__unserialize(unserialize($serialized));
   }
 }

@@ -360,25 +360,43 @@ class sfNamespacedParameterHolder extends sfParameterHolder
   }
 
   /**
-   * Serializes the current instance.
+   * Serializes the current instance, keeping the default namespace.
    *
-   * @return array Objects instance
+   * @return array
    */
-  public function serialize()
+  public function __serialize(): array
   {
-    return serialize(array($this->default_namespace, $this->parameters));
+    return array($this->default_namespace, $this->parameters);
   }
 
   /**
    * Unserializes a sfNamespacedParameterHolder instance.
    *
-   * @param string $serialized  A serialized sfNamespacedParameterHolder instance
+   * @param array $data
    */
-  public function unserialize($serialized)
+  public function __unserialize(array $data): void
   {
-    $data = unserialize($serialized);
-
     $this->default_namespace = $data[0];
     $this->parameters = $data[1];
+  }
+
+  /**
+   * Legacy Serializable::serialize() — kept for interoperability.
+   *
+   * @return string
+   */
+  public function serialize(): string
+  {
+    return serialize($this->__serialize());
+  }
+
+  /**
+   * Legacy Serializable::unserialize() — kept for interoperability.
+   *
+   * @param string $serialized  A serialized sfNamespacedParameterHolder instance
+   */
+  public function unserialize(string $serialized): void
+  {
+    $this->__unserialize(unserialize($serialized));
   }
 }

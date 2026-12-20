@@ -819,6 +819,26 @@ class sfWebResponse extends sfResponse
   }
 
   /**
+   * Serializes the current instance (PHP 7.4+ serialization).
+   *
+   * @return array
+   */
+  public function __serialize(): array
+  {
+    return array($this->content, $this->statusCode, $this->statusText, $this->options, $this->headerOnly, $this->headers, $this->metas, $this->httpMetas, $this->stylesheets, $this->javascripts, $this->slots);
+  }
+
+  /**
+   * Restores an instance serialized by __serialize().
+   *
+   * @param array $data
+   */
+  public function __unserialize(array $data): void
+  {
+    list($this->content, $this->statusCode, $this->statusText, $this->options, $this->headerOnly, $this->headers, $this->metas, $this->httpMetas, $this->stylesheets, $this->javascripts, $this->slots) = $data;
+  }
+
+  /**
    * @see sfResponse
    */
   public function serialize()
