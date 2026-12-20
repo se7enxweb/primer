@@ -43,20 +43,29 @@ class sfMySQLDatabase extends sfDatabase
 
     // let's see if we need a persistent connection
     $connect = $this->getConnectMethod($this->getParameter('persistent', false));
-    if ($password == null)
+    try
     {
-      if ($username == null)
+      if ($password == null)
       {
-        $this->connection = @$connect($host);
+        if ($username == null)
+        {
+          $this->connection = @$connect($host);
+        }
+        else
+        {
+          $this->connection = @$connect($host, $username);
+        }
       }
       else
       {
-        $this->connection = @$connect($host, $username);
+        $this->connection = @$connect($host, $username, $password);
       }
     }
-    else
+    catch (Exception $e)
     {
-      $this->connection = @$connect($host, $username, $password);
+      // mysqli throws mysqli_sql_exception instead of returning false
+      // when its report mode is strict, the default as of PHP 8.1
+      throw new sfDatabaseException(sprintf('Failed to create a MySQLDatabase connection: %s', $e->getMessage()));
     }
 
     // make sure the connection went through

@@ -359,13 +359,19 @@ abstract class sfBrowserBase
     {
       $this->dom = new DomDocument('1.0', $response->getCharset());
       $this->dom->validateOnParse = true;
-      if ('x' == $matches[1])
+      // DOMDocument refuses an empty document (a ValueError as of PHP 8.0)
+      $content = (string) $response->getContent();
+      if ('' === $content)
       {
-        @$this->dom->loadXML($response->getContent());
+        // leave the DOM empty
+      }
+      else if ('x' == $matches[1])
+      {
+        @$this->dom->loadXML($content);
       }
       else
       {
-        @$this->dom->loadHTML($response->getContent());
+        @$this->dom->loadHTML($content);
       }
       $this->domCssSelector = new sfDomCssSelector($this->dom);
     }

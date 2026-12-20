@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ['1.5', '1.5-*', 'ci/**', 'fix/**']
+    branches: ['1.5']
   pull_request:
   workflow_dispatch:
 
@@ -43,4 +43,15 @@ jobs:
             | xargs -0 -n 1 -P 4 php -l -d display_errors=stderr > /dev/null
 
       - name: Run the test suite
-        run: php test/bin/prove.php
+        run: php test/bin/prove.php --verbose
+
+      - name: Show the output of failing tests
+        if: failure()
+        run: |
+          set +e
+          for f in $(find test/unit test/functional -name '*Test.php' -not -path '*/fixtures/*' | sort); do
+            out=$(php "$f" 2>&1); rc=$?
+            if [ $rc -ne 0 ] || printf '%s' "$out" | grep -qE '^not ok|Looks like you failed|Fatal error|^ +[A-Za-z_]*(Error|Exception): '; then
+              echo "::group::$f (exit $rc)"; printf '%s\n' "$out" | grep -vE '^ok ' | head -60; echo "::endgroup::"
+            fi
+          done
