@@ -2,7 +2,7 @@
 
 > Full installation, web server configuration, route and page examples,
 > database integration patterns, Composer package usage, and the lime test suite.
-> Target: PHP 8.0 – 8.5 · Apache 2.4 / Nginx 1.18+ · MySQL / MariaDB / PostgreSQL / SQLite
+> Target: PHP 7.4 – 8.6 · Apache 2.4 / Nginx 1.18+ · MySQL / MariaDB / PostgreSQL / SQLite
 
 ---
 
@@ -39,7 +39,7 @@
 
 | Requirement | Minimum | Tested Versions |
 |-------------|---------|-----------------|
-| PHP | 8.0 | 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 |
+| PHP | 7.4 | 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6 |
 | Web Server | — | Apache 2.4 · Nginx 1.18+ |
 | OS | Linux | CentOS 7 / AlmaLinux 8 / Ubuntu 22.04+ / Debian 12+ |
 
@@ -153,7 +153,7 @@ cd my-project
 
 ```bash
 php -r "echo PHP_VERSION . PHP_EOL;"
-# Must print 8.0.0 or higher
+# Must print 7.4.0 or higher
 ```
 
 ### Step 3 — (Optional) Install Composer Packages
@@ -431,7 +431,7 @@ Clicking the **7x logo** from any reduced state restores the full bar. States su
 
 - **Logs** — all log entries captured by `sfVarLogger`, filterable by Info / Warning / Error
 - **Memory** — peak PHP memory usage for this request
-- **Kernel** — current 7x Primer version (`1.5.0.3`)
+- **Kernel** — current 7x Primer version (`1.5.0.4`)
 
 ### Serving Toolbar Assets
 

@@ -1,12 +1,13 @@
-# 7x Primer Framework v1.5 — PHP 8.5 Support (Stable; Open Source)
+# 7x Primer Framework v1.5 — PHP 7.4 to 8.6 Support (Stable; Open Source)
 
-[![PHP](https://img.shields.io/badge/PHP-8.0%2B-blue)](https://php.net/)
+[![PHP](https://img.shields.io/badge/PHP-7.4%20to%208.6-blue)](https://php.net/)
+[![CI](https://github.com/se7enxweb/primer/actions/workflows/ci.yml/badge.svg?branch=1.5)](https://github.com/se7enxweb/primer/actions/workflows/ci.yml)
 [![Primer](https://img.shields.io/badge/primer-1.5-orange)](https://github.com/se7enxweb/primer)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![GitHub issues](https://img.shields.io/github/issues/se7enxweb/primer)](https://github.com/se7enxweb/primer/issues)
 
 > **7x Primer Framework v1.5** is the continuing evolution of the original symfony 1.4 framework,
-> now fully compatible with PHP 8.0 through PHP 8.5. Maintained by [7x (se7enx.com)](https://se7enx.com/)
+> fully compatible with PHP 7.4 through PHP 8.6, tested on every version in CI. Maintained by [7x (se7enx.com)](https://se7enx.com/)
 > and the open-source developer community that has relied on symfony1 for over two decades.
 
 ---
@@ -53,7 +54,7 @@ action-filter-view pipeline, flexible ORM integration — remained sound and pro
 
 The `1.5` branch is the current active development branch. Work focuses on:
 
-- PHP 8.0 through PHP 8.5 full compatibility and test suite passing
+- PHP 7.4 through PHP 8.6 full compatibility, with the test suite passing on every version in CI
 - Composer package manager integration alongside sfCoreAutoload
 - Security patches and vulnerability triage
 - Documentation and developer experience improvements
@@ -170,7 +171,7 @@ project-root/
 
 | Component | Version |
 |-----------|---------|
-| Language | PHP **8.0+** (tested through **8.5.6**) |
+| Language | PHP **7.4 to 8.6** (every version tested in CI) |
 | Framework | 7x Primer Framework **1.5** (symfony1 core) |
 | Autoloading | sfCoreAutoload + Composer PSR-4/classmap (coexistent) |
 | ORM | sfDoctrinePlugin (Doctrine 1.x) · sfPropelPlugin (Propel 1.x) · PDO (direct) |
@@ -185,7 +186,7 @@ project-root/
 
 ## 7. Requirements
 
-- **PHP 8.0 or later** (PHP 8.5 recommended; tested on 8.5.6)
+- **PHP 7.4 or later**, up to PHP 8.6 (PHP 8.5 recommended)
 - A web server: **Apache 2.4** (with `mod_rewrite`) or **Nginx 1.18+**
 - A database: **MySQL 8.0+**, **MariaDB 10.3+**, **PostgreSQL 14+**, or **SQLite 3.x**
 - **Composer 2.x** (optional — required only when installing Packagist packages)
@@ -194,7 +195,7 @@ project-root/
 
 | Requirement | Minimum | Recommended |
 |-------------|---------|-------------|
-| PHP | 8.0 | 8.5+ |
+| PHP | 7.4 | 8.5+ |
 | Apache | 2.4 | 2.4 (event + PHP-FPM) |
 | Nginx | 1.18 | 1.24+ |
 | MySQL | 8.0 | 8.0+ |
@@ -202,6 +203,25 @@ project-root/
 | PostgreSQL | 14 | 16+ |
 | SQLite | 3.0 | 3.35+ |
 | Composer | 2.0 | latest 2.x (optional) |
+
+### Supported PHP Versions
+
+Every push and pull request runs `composer validate`, `php -l` over the whole tree and the framework's
+own lime test suite (`php test/bin/prove.php`, 190+ test scripts) on each of these versions:
+
+| PHP | Status |
+|-----|--------|
+| 7.4 | Supported, tested in CI |
+| 8.0 | Supported, tested in CI |
+| 8.1 | Supported, tested in CI |
+| 8.2 | Supported, tested in CI |
+| 8.3 | Supported, tested in CI |
+| 8.4 | Supported, tested in CI |
+| 8.5 | Supported, tested in CI (recommended) |
+| 8.6 | Supported, tested in CI against the development snapshot |
+
+The code avoids syntax newer than PHP 7.4 and declares `#[\ReturnTypeWillChange]` where PHP's own
+interfaces gained return types, so it runs on PHP 7.4 and on new PHP releases without deprecation notices.
 
 ---
 
@@ -243,7 +263,7 @@ composer install
 - **Cache drivers** — filesystem, APC, SQLite, and Memcache cache backends
 - **Swift Mailer** — bundled for transactional email
 - **YAML configuration** — sfYaml parser for configuration files
-- **PHP 8.0–8.5 full compatibility** — all breaking changes addressed in 62 core library files
+- **PHP 7.4–8.6 full compatibility** — tested on every version in CI, no deprecation notices
 
 ---
 
@@ -324,7 +344,7 @@ Click the **7x logo** in any reduced state to restore the full bar.
 
 - **Logs** — all `sfVarLogger` entries, filterable by Info / Warning / Error
 - **Memory** — peak memory usage
-- **Kernel** — 7x Primer version (`1.5.0.3`)
+- **Kernel** — 7x Primer version (`1.5.0.4`)
 
 ---
 

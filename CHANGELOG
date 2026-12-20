@@ -1,6 +1,21 @@
 CHANGELOG
 =========
 
+12/20/26: Version 1.5.0.4
+-------------------------
+
+ * added a GitHub Actions matrix that tests PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6
+ * restored test/bin/prove.php, the runner for the framework's own test suite
+ * added PHP 7.4 support (composer.json requires php >=7.4)
+ * fixed fatal errors on PHP 8 in sfNamespacedParameterHolder and sfViewParameterHolder serialization
+ * fixed the bundled Propel and Phing for PHP 8 (curly brace string offsets)
+ * ported sfSQLiteCache and sfMessageSource_SQLite to the SQLite3 extension
+ * added APCu support to sfAPCCache
+ * fixed the gettext PO/MO constructors, which did not run on PHP 8
+ * fixed PHP 8 type errors in the cache, escaper, i18n, routing, controller, browser and PEAR classes
+ * cleared PHP 8.1 to 8.5 deprecations (return types, nullable types, E_STRICT, strftime(), casts)
+ * see RELEASE_NOTES.md for details
+
 11/25/12: Versions 1.4.20
 -------------------------
 
