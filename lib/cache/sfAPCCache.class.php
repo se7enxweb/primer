@@ -19,6 +19,13 @@
 class sfAPCCache extends sfCache
 {
   /**
+   * Whether the APCu functions are used.
+   *
+   * @var bool
+   */
+  protected $apcu = false;
+
+  /**
    * Initializes this sfCache instance.
    *
    * Available options:
@@ -31,9 +38,12 @@ class sfAPCCache extends sfCache
   {
     parent::initialize($options);
 
-    if (!function_exists('apc_store') || !ini_get('apc.enabled'))
+    // APCu (PHP 7+) is preferred; the legacy APC functions are used when only they exist
+    $this->apcu = function_exists('apcu_store');
+
+    if ((!$this->apcu && !function_exists('apc_store')) || !ini_get('apc.enabled'))
     {
-      throw new sfInitializationException('You must have APC installed and enabled to use sfAPCCache class.');
+      throw new sfInitializationException('You must have APCu (or APC) installed and enabled to use sfAPCCache class.');
     }
   }
 
@@ -58,7 +68,7 @@ class sfAPCCache extends sfCache
   private function fetch($key, &$success)
   {
     $has = null;
-    $value = apc_fetch($key, $has);
+    $value = $this->apcu ? apcu_fetch($key, $has) : apc_fetch($key, $has);
     // the second argument was added in APC 3.0.17. If it is still null we fall back to the value returned
     if (null !== $has)
     {
@@ -77,7 +87,9 @@ class sfAPCCache extends sfCache
    */
   public function set($key, $data, $lifetime = null)
   {
-    return apc_store($this->getOption('prefix').$key, $data, $this->getLifetime($lifetime));
+    $key = $this->getOption('prefix').$key;
+
+    return $this->apcu ? apcu_store($key, $data, $this->getLifetime($lifetime)) : apc_store($key, $data, $this->getLifetime($lifetime));
   }
 
   /**
@@ -85,7 +97,7 @@ class sfAPCCache extends sfCache
    */
   public function remove($key)
   {
-    return apc_delete($this->getOption('prefix').$key);
+    return $this->delete($this->getOption('prefix').$key);
   }
 
   /**
@@ -95,7 +107,7 @@ class sfAPCCache extends sfCache
   {
     if (sfCache::ALL === $mode)
     {
-      return apc_clear_cache('user');
+      return $this->apcu ? apcu_clear_cache() : apc_clear_cache('user');
     }
   }
 
@@ -130,8 +142,8 @@ class sfAPCCache extends sfCache
    */
   public function removePattern($pattern)
   {
-    $infos = apc_cache_info('user');
-    if (!is_array($infos['cache_list']))
+    $infos = $this->getAllCacheInfo();
+    if (!isset($infos['cache_list']) || !is_array($infos['cache_list']))
     {
       return;
     }
@@ -142,16 +154,16 @@ class sfAPCCache extends sfCache
     {
       if (preg_match($regexp, $info['info']))
       {
-        apc_delete($info['info']);
+        $this->delete($info['info']);
       }
     }
   }
 
   protected function getCacheInfo($key)
   {
-    $infos = apc_cache_info('user');
+    $infos = $this->getAllCacheInfo();
 
-    if (is_array($infos['cache_list']))
+    if (isset($infos['cache_list']) && is_array($infos['cache_list']))
     {
       foreach ($infos['cache_list'] as $info)
       {
@@ -163,5 +175,28 @@ class sfAPCCache extends sfCache
     }
 
     return null;
+  }
+
+  /**
+   * Returns the user cache information, entries included.
+   *
+   * @return array|false
+   */
+  protected function getAllCacheInfo()
+  {
+    // apcu_cache_info() takes a "limited" flag where apc_cache_info() took the cache type
+    return $this->apcu ? apcu_cache_info(false) : apc_cache_info('user');
+  }
+
+  /**
+   * Deletes one entry.
+   *
+   * @param  string $key  The full key, prefix included
+   *
+   * @return bool
+   */
+  protected function delete($key)
+  {
+    return $this->apcu ? apcu_delete($key) : apc_delete($key);
   }
 }

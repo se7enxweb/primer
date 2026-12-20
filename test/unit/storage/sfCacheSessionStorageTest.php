@@ -17,6 +17,8 @@ require_once($_test_dir.'/../lib/vendor/lime/lime.php');
 
 sfConfig::set('sf_symfony_lib_dir', realpath($_test_dir.'/../lib'));
 
+// buffer the test output so the session id can still be changed (as sfMySQLiStorageTest does)
+ob_start();
 $plan = 8;
 $t = new lime_test($plan);
 
