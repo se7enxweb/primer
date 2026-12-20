@@ -471,7 +471,7 @@ class DebugPDO extends PropelPDO
 			
 			switch ($detailName) {
 				
-				case 'slow';
+				case 'slow':
 					$value = $now['microtime'] - $debugSnapshot['microtime'] >= $this->getLoggingConfig("details.$detailName.threshold", self::DEFAULT_SLOW_THRESHOLD) ? 'YES' : ' NO';
 					break;
 				
