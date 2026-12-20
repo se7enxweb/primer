@@ -1030,7 +1030,7 @@ class sfForm implements ArrayAccess, Iterator, Countable
    *
    * @return Boolean true if the widget exists, false otherwise
    */
-  public function offsetExists(mixed $name): bool
+  public function offsetExists($name): bool
   {
     return isset($this->widgetSchema[$name]);
   }
@@ -1042,7 +1042,8 @@ class sfForm implements ArrayAccess, Iterator, Countable
    *
    * @return sfFormField   A form field instance
    */
-  public function offsetGet(mixed $name): mixed
+  #[\ReturnTypeWillChange]
+  public function offsetGet($name)
   {
     if (!isset($this->formFields[$name]))
     {
@@ -1080,7 +1081,7 @@ class sfForm implements ArrayAccess, Iterator, Countable
    *
    * @throws <b>LogicException</b>
    */
-  public function offsetSet(mixed $offset, mixed $value): void
+  public function offsetSet($offset, $value): void
   {
     throw new LogicException('Cannot update form fields.');
   }
@@ -1092,7 +1093,7 @@ class sfForm implements ArrayAccess, Iterator, Countable
    *
    * @param string $offset The field name
    */
-  public function offsetUnset(mixed $offset): void
+  public function offsetUnset($offset): void
   {
     unset(
       $this->widgetSchema[$offset],
@@ -1169,7 +1170,8 @@ class sfForm implements ArrayAccess, Iterator, Countable
    *
    * @return string The key
    */
-  public function key(): mixed
+  #[\ReturnTypeWillChange]
+  public function key()
   {
     return current($this->fieldNames);
   }
@@ -1179,7 +1181,8 @@ class sfForm implements ArrayAccess, Iterator, Countable
    *
    * @return mixed The escaped value
    */
-  public function current(): mixed
+  #[\ReturnTypeWillChange]
+  public function current()
   {
     return $this[current($this->fieldNames)];
   }
