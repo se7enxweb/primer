@@ -85,7 +85,7 @@ class sfWebDebugLogger extends sfVarLogger
     $message = sprintf(' %%s at %s on line %s (%s)', $errfile, $errline, str_replace('%', '%%', $errstr));
     switch ($errno)
     {
-      case E_STRICT:
+      case 2048: // E_STRICT, only raised before PHP 8.0 (the constant is deprecated as of PHP 8.4)
         $this->dispatcher->notify(new sfEvent($this, 'application.log', array('priority' => sfLogger::ERR, sprintf($message, 'Strict notice'))));
         break;
       case E_NOTICE:

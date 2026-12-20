@@ -18,6 +18,7 @@ class sfContext
     $request       = null,
     $response      = null,
     $controller    = null,
+    $dispatcher    = null,
     $routing       = null,
     $user          = null,
     $storage       = null;

@@ -462,7 +462,7 @@ abstract class sfTestFunctionalBase
         $msg = sprintf($msg, 'notice');
         throw new RuntimeException($msg);
         break;
-      case E_STRICT:
+      case 2048: // E_STRICT, only raised before PHP 8.0 (the constant is deprecated as of PHP 8.4)
         $msg = sprintf($msg, 'strict');
         throw new RuntimeException($msg);
         break;

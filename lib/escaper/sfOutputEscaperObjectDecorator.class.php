@@ -115,8 +115,14 @@ class sfOutputEscaperObjectDecorator extends sfOutputEscaperGetterDecorator impl
    *
    * @return int The size of the object
    */
+  #[\ReturnTypeWillChange]
   public function count()
   {
-    return count($this->value);
+    if ($this->value instanceof Countable || is_array($this->value))
+    {
+      return count($this->value);
+    }
+
+    return 1;
   }
 }
